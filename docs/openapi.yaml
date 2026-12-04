@@ -1,0 +1,259 @@
+openapi: 3.0.3
+info:
+  title: Example & Product CRUD API
+  version: 1.0.0
+  description: |
+    REST CRUD สำหรับฝึกใช้งาน API ด้วย Go; examples และ products ใช้ SQL simulator ที่เก็บข้อมูลใน JSON file แยกกัน
+servers:
+  - url: /
+    description: server เดียวกับหน้านี้
+tags:
+  - name: examples
+  - name: products
+paths:
+  /examples:
+    get:
+      tags: [examples]
+      summary: รายการตัวอย่าง
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExampleList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [examples]
+      summary: สร้างตัวอย่าง
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExampleInput" }
+            example: { name: Example A, price: 129900, stock: 10 }
+      responses:
+        "201":
+          description: สร้างแล้ว
+          headers:
+            Location:
+              description: path ของตัวอย่างที่สร้าง
+              schema: { type: string, example: /examples/1 }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Example" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /examples/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      tags: [examples]
+      summary: ดูตัวอย่างตาม id
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Example" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [examples]
+      summary: แก้ไขตัวอย่าง (แทนที่ทั้งรายการ)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExampleInput" }
+            example: { name: Example A Updated, price: 159900, stock: 5 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Example" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+    delete:
+      tags: [examples]
+      summary: ลบตัวอย่าง
+      responses:
+        "204": { description: ลบแล้ว }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /products:
+    get:
+      tags: [products]
+      summary: รายการสินค้า
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [products]
+      summary: สร้างสินค้า
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+            example: { name: Keyboard, price: 129900, stock: 10 }
+      responses:
+        "201":
+          description: สร้างแล้ว
+          headers:
+            Location:
+              description: path ของสินค้าที่สร้าง
+              schema: { type: string, example: /products/1 }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /products/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      tags: [products]
+      summary: ดูสินค้าตาม id
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [products]
+      summary: แก้ไขสินค้า
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+            example: { name: Keyboard Pro, price: 159900, stock: 5 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+    delete:
+      tags: [products]
+      summary: ลบสินค้า
+      responses:
+        "204": { description: ลบแล้ว }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /healthz:
+    get:
+      summary: ตรวจสุขภาพของ API
+      responses:
+        "200": { description: OK }
+        "503": { description: service unavailable }
+components:
+  schemas:
+    ExampleInput:
+      type: object
+      additionalProperties: false
+      required: [name, price, stock]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, example: Example A }
+        price: { type: integer, format: int64, minimum: 0, description: หน่วยสตางค์, example: 129900 }
+        stock: { type: integer, minimum: 0, example: 10 }
+    Example:
+      type: object
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        name: { type: string, example: Example A }
+        price: { type: integer, format: int64, example: 129900 }
+        stock: { type: integer, example: 10 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ExampleList:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Example" }
+        limit: { type: integer, example: 20 }
+        offset: { type: integer, example: 0 }
+    ProductInput:
+      type: object
+      additionalProperties: false
+      required: [name, price, stock]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, example: Keyboard }
+        price: { type: integer, format: int64, minimum: 0, description: หน่วยสตางค์, example: 129900 }
+        stock: { type: integer, minimum: 0, example: 10 }
+    Product:
+      type: object
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        name: { type: string, example: Keyboard }
+        price: { type: integer, format: int64, example: 129900 }
+        stock: { type: integer, example: 10 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ProductList:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Product" }
+        limit: { type: integer, example: 20 }
+        offset: { type: integer, example: 0 }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+    ValidationError:
+      type: object
+      properties:
+        error: { type: string, example: validation failed }
+        field: { type: string, example: name }
+        message: { type: string, example: is required }
+  responses:
+    BadRequest:
+      description: request ไม่ถูกต้อง (JSON เสีย, id หรือ query ผิดรูป)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: ไม่พบข้อมูล
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Validation:
+      description: ข้อมูลไม่ผ่านกฎ validation
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ValidationError" }
